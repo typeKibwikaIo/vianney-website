@@ -163,6 +163,7 @@ export function SiteSettings() {
           <Text label="Phone" value={v.phone} onChange={(x) => s.set({ phone: x })} />
         </div>
         <Area label="Address" rows={2} value={v.address} onChange={(x) => s.set({ address: x })} />
+        <Text label="Contact form delivery URL" help="The site has no server, so contact messages are only stored in the browser they were sent from. To get them by email, create a free form on Formspree (or similar) and paste its endpoint here, e.g. https://formspree.io/f/abcd1234." value={v.formEndpoint} onChange={(x) => s.set({ formEndpoint: x.trim() })} />
       </div>
       <div className="card">
         <h2>Footer</h2>

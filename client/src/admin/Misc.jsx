@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { thumbUrl } from '../lib/media.js';
+import { clearApiCache } from '../lib/hooks.js';
+import { exportBackup, importBackup, resetContent } from '../lib/local/store.js';
 import { ConfirmButton, Modal, PageTop, Select, Text, useAuth, useToast } from './ui.jsx';
 
 export function Dashboard() {
@@ -145,6 +147,62 @@ export function Messages() {
           <div className="msg-body">{open.body}</div>
         </Modal>
       )}
+    </>
+  );
+}
+
+/** Content lives in this browser: download it, restore it, or publish it as /content.json. */
+export function Backup() {
+  const toast = useToast();
+  const [busy, setBusy] = useState('');
+  const download = async () => {
+    setBusy('download');
+    try {
+      const data = await exportBackup();
+      const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'content.json'; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      toast('Backup downloaded');
+    } catch (e) { toast(e.message, 'err'); }
+    setBusy('');
+  };
+  const restore = async (file) => {
+    if (!file) return;
+    setBusy('restore');
+    try { await importBackup(JSON.parse(await file.text())); clearApiCache(); toast('Content restored'); }
+    catch (e) { toast(e.message === 'Unexpected end of JSON input' ? 'This file is not a site backup.' : e.message, 'err'); }
+    setBusy('');
+  };
+  const reset = async () => {
+    setBusy('reset');
+    try { await resetContent(); clearApiCache(); toast('Local changes discarded'); } catch (e) { toast(e.message, 'err'); }
+    setBusy('');
+  };
+  return (
+    <>
+      <PageTop title="Backup &amp; publish" />
+      <div className="card" style={{ maxWidth: 720 }}>
+        <h2>Where your content is stored</h2>
+        <p style={{ marginBottom: 12 }}>This site runs without a server for now. Everything you change in the admin is saved <strong>in this browser only</strong>. Visitors, and your other devices, keep seeing the published content until you publish.</p>
+        <ol style={{ paddingLeft: 20, display: 'grid', gap: 6, marginBottom: 16 }}>
+          <li>Click <strong>Download backup</strong>. You get a file called <code>content.json</code>.</li>
+          <li>Put it in the <code>client/public</code> folder of the website, then rebuild and upload the site.</li>
+          <li>Every visitor now sees that content. Users and messages are never included.</li>
+        </ol>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <button className="btn btn-dark" onClick={download} disabled={!!busy}>{busy === 'download' ? 'Preparing…' : 'Download backup'}</button>
+          <label className="btn btn-outline" style={{ cursor: busy ? 'default' : 'pointer' }}>
+            {busy === 'restore' ? 'Restoring…' : 'Restore from file…'}
+            <input type="file" accept="application/json,.json" hidden disabled={!!busy} onChange={(e) => { restore(e.target.files[0]); e.target.value = ''; }} />
+          </label>
+        </div>
+      </div>
+      <div className="card" style={{ maxWidth: 720 }}>
+        <h2>Start over</h2>
+        <p style={{ marginBottom: 12 }}>Discard every change made in this browser and go back to the published content (or the demo content if nothing is published). Download a backup first if you want to keep your work.</p>
+        <ConfirmButton onConfirm={reset} disabled={!!busy} message="Discard all content changes made in this browser?">{busy === 'reset' ? 'Resetting…' : 'Discard local changes'}</ConfirmButton>
+      </div>
     </>
   );
 }

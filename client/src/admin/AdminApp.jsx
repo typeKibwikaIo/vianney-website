@@ -10,7 +10,7 @@ import { ProjectEditor, ProjectList } from './Projects.jsx';
 import MediaLibraryPage from './MediaLibrary.jsx';
 import ResourceManager from './Resources.jsx';
 import { HomeSettings, SiteSettings } from './Settings.jsx';
-import { Account, Dashboard, Messages, Users } from './Misc.jsx';
+import { Account, Backup, Dashboard, Messages, Users } from './Misc.jsx';
 
 function Login({ onLogin }) {
   const [email, setEmail] = useState('');
@@ -87,6 +87,7 @@ export default function AdminApp() {
             {(can('settings.manage') || can('users.manage')) && <span className="group">Settings</span>}
             {can('settings.manage') && <NavLink to="/admin/settings">Site settings</NavLink>}
             {can('users.manage') && <NavLink to="/admin/users">Users &amp; roles</NavLink>}
+            {can('settings.manage') && <NavLink to="/admin/backup">Backup &amp; publish</NavLink>}
             <a href="/" target="_blank" rel="noreferrer">View website ↗</a>
             <div className="me">
               <strong>{user.name}</strong>{user.role.replace('_', ' ')}
@@ -107,6 +108,7 @@ export default function AdminApp() {
               <Route path="home" element={<HomeSettings />} />
               <Route path="settings" element={can('settings.manage') ? <SiteSettings /> : <Navigate to="/admin" />} />
               <Route path="users" element={can('users.manage') ? <Users /> : <Navigate to="/admin" />} />
+              <Route path="backup" element={can('settings.manage') ? <Backup /> : <Navigate to="/admin" />} />
               <Route path="messages" element={<Messages />} />
               <Route path="account" element={<Account />} />
               <Route path="*" element={<Navigate to="/admin" />} />

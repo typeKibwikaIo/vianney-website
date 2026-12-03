@@ -1,3 +1,5 @@
+import { thumbForUrl } from './local/files.js';
+
 /** Parses YouTube / Vimeo links into embed URLs. Returns null for direct video files. */
 export function getEmbed(url) {
   if (!url) return null;
@@ -25,12 +27,12 @@ export function embedPoster(url) {
 
 /**
  * Smaller variant of an image URL for thumbnails.
- * - Uploaded WebP: name.webp → name-640.webp
+ * - Uploaded image (blob: URL): its stored 640px version
  * - picsum placeholder: scale down dimensions
  */
 export function thumbUrl(url, width = 640) {
   if (!url) return url;
-  if (url.startsWith('/uploads/images/') && url.endsWith('.webp') && !url.endsWith('-640.webp') && width <= 800) return url.replace(/\.webp$/, '-640.webp');
+  if (url.startsWith('blob:')) return (width <= 800 && thumbForUrl(url)) || url;
   const m = url.match(/^(https:\/\/picsum\.photos\/seed\/[^/]+)\/(\d+)\/(\d+)$/);
   if (m) {
     const [, base, w, h] = m;

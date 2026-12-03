@@ -1,3 +1,13 @@
+/**
+ * Data access for the whole app. There is no backend for now: requests are answered in the browser
+ * by ./local/server.js (content in localStorage, uploaded files in IndexedDB).
+ */
+import { handle } from './local/server.js';
+import { resolveRefs, unresolveRefs } from './local/files.js';
+import { ApiError } from './local/util.js';
+
+export { ApiError };
+
 const TOKEN_KEY = 'cms_token';
 
 export const auth = {
@@ -5,40 +15,33 @@ export const auth = {
   set(token) { token ? localStorage.setItem(TOKEN_KEY, token) : localStorage.removeItem(TOKEN_KEY); },
 };
 
-export class ApiError extends Error {
-  constructor(message, status) { super(message); this.status = status; }
+function abortError() {
+  const e = new Error('Aborted'); e.name = 'AbortError'; return e;
+}
+
+async function call(method, path, opts) {
+  try {
+    return resolveRefs(await handle(method, path, { ...opts, token: auth.token }));
+  } catch (err) {
+    const e = err instanceof ApiError ? err : new ApiError(err?.message || 'Something went wrong', 500);
+    if (e.status === 401 && path.startsWith('/admin')) window.dispatchEvent(new Event('cms:unauthorized'));
+    throw e;
+  }
 }
 
 export async function api(path, { method = 'GET', body, signal } = {}) {
-  const headers = {};
-  if (auth.token) headers.Authorization = `Bearer ${auth.token}`;
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
-  const res = await fetch(`/api${path}`, { method, headers, body: body !== undefined ? JSON.stringify(body) : undefined, signal });
-  let data = null;
-  try { data = await res.json(); } catch { /* empty */ }
-  if (!res.ok) {
-    if (res.status === 401 && path.startsWith('/admin')) window.dispatchEvent(new Event('cms:unauthorized'));
-    throw new ApiError(data?.error || `Request failed (${res.status})`, res.status);
-  }
+  if (signal?.aborted) throw abortError();
+  const data = await call(method, path, { body: body === undefined ? undefined : unresolveRefs(body) });
+  if (signal?.aborted) throw abortError();
+  if (method !== 'GET') window.dispatchEvent(new Event('cms:saved'));
   return data;
 }
 
-/** Multipart upload with progress (XHR, since fetch has no upload progress). */
-export function uploadFiles(path, files, { field = 'files', onProgress } = {}) {
-  return new Promise((resolve, reject) => {
-    const fd = new FormData();
-    for (const f of files) fd.append(field, f);
-    const xhr = new XMLHttpRequest();
-    xhr.open('POST', `/api${path}`);
-    if (auth.token) xhr.setRequestHeader('Authorization', `Bearer ${auth.token}`);
-    xhr.upload.onprogress = (e) => { if (e.lengthComputable && onProgress) onProgress(e.loaded / e.total); };
-    xhr.onload = () => {
-      let data = null;
-      try { data = JSON.parse(xhr.responseText); } catch { /* empty */ }
-      if (xhr.status >= 200 && xhr.status < 300) resolve(data);
-      else reject(new ApiError(data?.error || (data?.errors || []).join(', ') || `Upload failed (${xhr.status})`, xhr.status));
-    };
-    xhr.onerror = () => reject(new ApiError('Network error during upload', 0));
-    xhr.send(fd);
-  });
+/** File upload (same signature as before; files are processed and stored in the browser). */
+export async function uploadFiles(path, files, { onProgress } = {}) {
+  onProgress?.(0.1);
+  const data = await call('POST', path, { files: Array.from(files) });
+  onProgress?.(1);
+  window.dispatchEvent(new Event('cms:saved'));
+  return data;
 }

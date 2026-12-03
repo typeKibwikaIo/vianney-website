@@ -1,34 +1,43 @@
 # Portfolio website + admin CMS
 
-React (Vite) front end, Express + SQLite back end, with an admin dashboard at `/admin`.
+React (Vite) website with an admin dashboard at `/admin`. **For now there is no backend.** Everything runs in the browser:
 
-## Requirements
-Node.js 22.13 or newer. The project uses the built-in `node:sqlite`, so there is no database server to install.
+- Content (projects, homepage, settings, users, messages) is saved in the browser's `localStorage`.
+- Uploaded images and videos are saved in the browser's IndexedDB. Images are optimised to WebP in the browser.
+- `client/src/lib/local/server.js` answers the same API paths the old Express server did. Pages and admin screens call `api('/projects')` as before, so a real backend can be plugged back in later by changing only `client/src/lib/api.js`.
 
-## First run
+## Run it
 ```bash
-npm run install:all     # installs root, server and client dependencies
-npm run dev             # API on :4000, website on http://localhost:5173
+npm run install:all     # installs the client dependencies
+npm run dev             # http://localhost:5173
 ```
-On first start the server creates a Super Admin account and loads demo content:
-
 - **Admin:** http://localhost:5173/admin
 - **Login:** `admin@example.com` / `ChangeMe123!` (change it under *My account*)
 
-Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` before the first start to choose different credentials.
-
-## Production
+## Build and host
 ```bash
-npm run build           # builds the React app into client/dist
-npm start               # Express serves the site, the API and the uploads on PORT (default 4000)
+npm run build           # static site in client/dist
+npm start               # preview the build on http://localhost:4173
 ```
-Set `JWT_SECRET` in production. If it is not set, a secret is generated and stored in `server/data/.jwt-secret`.
+Upload `client/dist` to any static host (Netlify, Vercel, Cloudflare Pages, cPanel…). Configure the host to send unknown paths to `index.html`, so that `/work/...` links work after a page reload.
 
-Back up `server/data/` (the database) and `server/uploads/` (media files).
+## How admin changes reach visitors
+Admin changes are saved **only in the browser where they were made**. To publish them:
+
+1. In the admin, open **Backup & publish** and click **Download backup**. You get a `content.json` file.
+2. Put `content.json` in `client/public/`, then run `npm run build` and upload the site again.
+3. Every visitor's browser now loads that content. The backup never includes users or messages.
+
+If `client/public/content.json` does not exist, the built-in demo content (`client/src/lib/local/seed.js`) is used.
+**Discard local changes** on the same page returns a browser to the published content.
+
+## Limits while there is no backend
+- **Contact form:** messages are stored only in the visitor's own browser. To receive them, create a free form on Formspree (or a similar service) and paste its endpoint in *Site settings → Contact form delivery URL*. The site then also sends each message there.
+- **Admin login:** it only protects the admin screens in the browser. Anyone can edit their own copy of the content, but that never affects what other visitors see.
+- **Storage:** browsers allow a few MB for content and more for files. For long videos, host them on YouTube or Vimeo and paste the link. Both work anywhere a video is accepted.
 
 ## Demo content
 Demo images come from picsum.photos and demo videos from public sample clips. Replace them in the admin.
-`npm run seed` wipes all content and reloads the demo content. User accounts are kept.
 
 ## What the admin can manage
 | Section | What it controls |
@@ -39,28 +48,20 @@ Demo images come from picsum.photos and demo videos from public sample clips. Re
 | Categories | Name, description, cover image and order. |
 | Homepage | Hero text and buttons, the 3-row moving image wall, featured projects, section titles, the About block, the contact call-to-action and the About page. |
 | Services / Clients / Testimonials | Cards, logo strip and quotes. The testimonials section is hidden while the list is empty. |
-| Messages | Enquiries sent through the contact form. |
-| Site settings | Name, logo, accent colour, contact details, social links, legal links, copyright. |
+| Messages | Enquiries sent through the contact form from this browser. |
+| Site settings | Name, logo, accent colour, contact details, contact form delivery URL, social links, legal links, copyright, developer credit. |
 | Users & roles | Super Admin, Administrator, Editor, Contributor. Contributors can only create and edit their own drafts. |
-
-YouTube and Vimeo links can be used anywhere a video is accepted.
-
-## Large video files
-Uploads go to `server/uploads/` and are served with HTTP range requests, which is fine for moderate use.
-If you have many large films, host them on Vimeo, YouTube or Cloudflare Stream and paste the link instead. You can also put a CDN in front of `/uploads` (filenames are unique and cached for 1 year).
+| Backup & publish | Download or restore all content, or discard this browser's changes. |
 
 ## Structure
 ```
 client/src/
+  lib/api.js          the data API used by every page (calls lib/local)
+  lib/local/          in-browser "backend": server.js (routes), store.js (saving, publish/backup),
+                      files.js (IndexedDB uploads, image optimisation), seed.js (demo content)
   styles/tokens.css   design tokens (colours, type scale, spacing, radii, motion)
-  components/         Header, Footer, Hero, Marquee, Carousel (Embla), MediaTile, VideoPlayer, Blocks, Cards
+  components/         Header, Footer, Hero, Marquee, Carousel (Embla), MediaTile, VideoPlayer, Blocks, Cards, ContactForm
   context/            Site data, media viewer (lightbox + video player)
   pages/              Home, Work (browse/search/filter), Project, Collections, About, Contact
   admin/              CMS dashboard
-server/src/
-  db.js               SQLite schema
-  routes/public.js    public API
-  routes/admin.js     authenticated CMS API (role-based permissions)
-  media.js            upload validation and image optimisation (sharp)
-  seed.js             demo content
 ```

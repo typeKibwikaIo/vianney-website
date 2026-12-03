@@ -2,15 +2,11 @@
   "name": "vianney-portfolio",
   "private": true,
   "version": "1.0.0",
-  "description": "Company portfolio website (React + Express + SQLite) with admin CMS",
+  "description": "Company portfolio website (React, front-end only) with a browser-based admin",
   "scripts": {
-    "install:all": "npm install && npm --prefix server install && npm --prefix client install",
-    "dev": "concurrently -n api,web -c green,cyan \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "install:all": "npm --prefix client install",
+    "dev": "npm --prefix client run dev",
     "build": "npm --prefix client run build",
-    "start": "npm --prefix server start",
-    "seed": "npm --prefix server run seed"
-  },
-  "devDependencies": {
-    "concurrently": "^9.1.2"
+    "start": "npm --prefix client run preview"
   }
 }

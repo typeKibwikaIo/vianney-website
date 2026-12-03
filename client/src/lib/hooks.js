@@ -17,11 +17,19 @@ export function useApi(path, { cacheKey = path, skip = false } = {}) {
       .catch((error) => { if (error.name !== 'AbortError') setState((s) => ({ ...s, error, loading: false })); });
     return () => ctrl.abort();
   }, [path, cacheKey, skip, nonce]);
+  // Content edited in another tab (e.g. the admin): refetch.
+  useEffect(() => {
+    const onChange = () => { cache.clear(); setNonce((n) => n + 1); };
+    window.addEventListener('cms:changed', onChange);
+    return () => window.removeEventListener('cms:changed', onChange);
+  }, []);
   const reload = useCallback(() => { cache.delete(cacheKey); setNonce((n) => n + 1); }, [cacheKey]);
   return { ...state, reload };
 }
 
 export function clearApiCache() { cache.clear(); }
+// Any admin save makes cached public pages stale.
+if (typeof window !== 'undefined') window.addEventListener('cms:saved', () => cache.clear());
 
 export function usePrefersReducedMotion() {
   const [reduced, setReduced] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
