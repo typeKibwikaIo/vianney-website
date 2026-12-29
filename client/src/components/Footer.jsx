@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useSite } from '../context/SiteContext.jsx';
+import SocialLinks from './SocialLinks.jsx';
 
 const isExternal = (url) => /^https?:\/\//.test(url || '');
 const SmartLink = ({ to, children }) => isExternal(to)
@@ -18,11 +19,7 @@ export default function Footer({ flush = false }) {
               {site.logoUrl ? <img src={site.logoUrl} alt={site.name} style={{ filter: 'brightness(0) invert(1)' }} /> : <><span className="logo-mark" aria-hidden="true" />{site.logoText || site.name}</>}
             </Link>
             <p>{site.description}</p>
-            {!!site.socials?.length && (
-              <div className="socials">
-                {site.socials.filter((s) => s.url).map((s) => <a key={s.label} href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a>)}
-              </div>
-            )}
+            <SocialLinks links={site.socials} />
           </div>
           <div className="footer-col">
             <h4>Explore</h4>

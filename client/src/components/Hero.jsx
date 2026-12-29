@@ -46,10 +46,10 @@ export default function Hero({ home }) {
       <div className="hero-copy">
         {home.heroEyebrow && <span className="hero-eyebrow">{home.heroEyebrow}</span>}
         <h1 id="hero-title">
-          {home.heroHeadline}{' '}
+          {home.heroHeadline && <>{home.heroHeadline}{' '}</>}
           <Rotator words={(home.heroRotatingWords || []).filter(Boolean)} />
         </h1>
-        {home.heroDescription && <p className="hero-desc">{home.heroDescription}</p>}
+        {home.heroDescription && <h2 className="hero-desc">{home.heroDescription}</h2>}
         <div className="hero-ctas">
           {home.heroPrimaryCta?.label && <Link to={home.heroPrimaryCta.url || '/work'} className="btn btn-primary btn-lg">{home.heroPrimaryCta.label} <ArrowRight size={18} /></Link>}
           {home.heroSecondaryCta?.label && <Link to={home.heroSecondaryCta.url || '/contact'} className="btn btn-outline btn-lg">{home.heroSecondaryCta.label}</Link>}

@@ -1,10 +1,10 @@
 # Portfolio website + admin CMS
 
-React (Vite) website with an admin dashboard at `/admin`. **For now there is no backend.** Everything runs in the browser:
+React (Vite) website with an admin dashboard at `/admin`. **There is no backend.** Everything runs in the browser:
 
 - Content (projects, homepage, settings, users, messages) is saved in the browser's `localStorage`.
 - Uploaded images and videos are saved in the browser's IndexedDB. Images are optimised to WebP in the browser.
-- `client/src/lib/local/server.js` answers the same API paths the old Express server did. Pages and admin screens call `api('/projects')` as before, so a real backend can be plugged back in later by changing only `client/src/lib/api.js`.
+- `client/src/lib/local/server.js` answers the API paths that pages and admin screens call (`api('/projects')`), so a real backend can be added later by changing only `client/src/lib/api.js`.
 
 ## Run it
 ```bash
@@ -13,6 +13,7 @@ npm run dev             # http://localhost:5173
 ```
 - **Admin:** http://localhost:5173/admin
 - **Login:** `admin@example.com` / `ChangeMe123!` (change it under *My account*)
+- The admin only exists in `npm run dev`. It is left out of the public build, so `/admin` on the live site shows "page not found". To include it, build with `VITE_ENABLE_ADMIN=true`.
 
 ## Build and host
 ```bash
@@ -21,6 +22,11 @@ npm start               # preview the build on http://localhost:4173
 ```
 Upload `client/dist` to any static host (Netlify, Vercel, Cloudflare Pages, cPanel…). Configure the host to send unknown paths to `index.html`, so that `/work/...` links work after a page reload.
 
+### Security
+- The build adds a Content Security Policy (`client/vite.config.js`) that lists the outside services the site may use. Add new ones there.
+- Security headers are in `client/public/_headers` (Netlify, Cloudflare Pages) and `client/public/.htaccess` (cPanel/Apache). Other hosts, such as Vercel, need the same headers in their own settings.
+- Serve the site over HTTPS.
+
 ## How admin changes reach visitors
 Admin changes are saved **only in the browser where they were made**. To publish them:
 
@@ -28,12 +34,12 @@ Admin changes are saved **only in the browser where they were made**. To publish
 2. Put `content.json` in `client/public/`, then run `npm run build` and upload the site again.
 3. Every visitor's browser now loads that content. The backup never includes users or messages.
 
-If `client/public/content.json` does not exist, the built-in demo content (`client/src/lib/local/seed.js`) is used.
+If `client/public/content.json` does not exist, the built-in content (`client/src/lib/local/seed.js`) is used. Its 4K photos (with smaller sizes for fast loading) and web-sized videos are in `client/public/media/`; the full-size originals in `client/src/assets/` are not part of the build.
 **Discard local changes** on the same page returns a browser to the published content.
 
-## Limits while there is no backend
+## Limits without a backend
 - **Contact form:** messages are stored only in the visitor's own browser. To receive them, create a free form on Formspree (or a similar service) and paste its endpoint in *Site settings → Contact form delivery URL*. The site then also sends each message there.
-- **Admin login:** it only protects the admin screens in the browser. Anyone can edit their own copy of the content, but that never affects what other visitors see.
+- **Admin login:** it is checked in the browser, so it is not real protection. That is why the admin is left out of the public build.
 - **Storage:** browsers allow a few MB for content and more for files. For long videos, host them on YouTube or Vimeo and paste the link. Both work anywhere a video is accepted.
 
 ## Demo content

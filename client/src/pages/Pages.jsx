@@ -1,8 +1,9 @@
 import { Link, useParams } from 'react-router-dom';
-import ContactForm from '../components/ContactForm.jsx';
+import ContactForm, { SHOW_CONTACT_FORM } from '../components/ContactForm.jsx';
 import { useApi, useDocumentTitle } from '../lib/hooks.js';
 import { useSite } from '../context/SiteContext.jsx';
 import { CollectionCard, ProjectCard, SectionHead } from '../components/Cards.jsx';
+import SocialLinks from '../components/SocialLinks.jsx';
 import Img from '../components/Img.jsx';
 import Marquee from '../components/Marquee.jsx';
 import Carousel, { CarouselArrows, useCarousel } from '../components/Carousel.jsx';
@@ -128,16 +129,16 @@ export function Contact() {
       <div className="container page-head">
         <nav className="breadcrumbs" aria-label="Breadcrumb"><Link to="/">Home</Link><span>/</span><span>Contact</span></nav>
         <h1>Let’s work together</h1>
-        <p>Tell us about your project, timeline and budget. We usually reply within one working day.</p>
+        <p>Tell us about your project, timeline and budget. We reply within 48 hours.</p>
       </div>
-      <div className="container contact-grid" style={{ paddingBottom: 'var(--s-8)' }}>
+      <div className={`container contact-grid ${SHOW_CONTACT_FORM ? '' : 'no-form'}`} style={{ paddingBottom: 'var(--s-8)' }}>
         <div className="contact-info">
           {site.email && <div className="item"><span>Email</span><a href={`mailto:${site.email}`} className="link-underline">{site.email}</a></div>}
-          {site.phone && <div className="item"><span>Phone</span><a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a></div>}
-          {site.address && <div className="item"><span>Studio</span><p style={{ whiteSpace: 'pre-line' }}>{site.address}</p></div>}
-          {!!site.socials?.length && <div className="item"><span>Follow</span><div className="socials" style={{ marginTop: 8 }}>{site.socials.map((s) => <a key={s.label} href={s.url} target="_blank" rel="noopener noreferrer" style={{ borderColor: 'var(--border-strong)' }}>{s.label}</a>)}</div></div>}
+          {site.phone && <div className="item phone-big"><span>Phone</span><a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a></div>}
+          {site.address && <div className="item"><span>Location</span><p style={{ whiteSpace: 'pre-line' }}>{site.address}</p></div>}
+          {!!site.socials?.length && <div className="item"><span>Follow</span><SocialLinks links={site.socials} style={{ marginTop: 8 }} /></div>}
         </div>
-        <ContactForm id="contact-form" />
+        {SHOW_CONTACT_FORM && <ContactForm id="contact-form" />}
       </div>
     </>
   );

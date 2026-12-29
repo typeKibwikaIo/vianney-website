@@ -7,7 +7,7 @@ import { ChevronDown, CloseIcon, MenuIcon, SearchIcon } from './Icons.jsx';
 
 export function Logo({ site }) {
   return (
-    <Link to="/" className="logo" aria-label={`${site.name || 'Home'} — home`}>
+    <Link to="/" className="logo" aria-label={`${site.name || 'Home'}, home`}>
       {site.logoUrl ? <img src={site.logoUrl} alt="" /> : <><span className="logo-mark" aria-hidden="true" />{site.logoText || site.name}</>}
     </Link>
   );

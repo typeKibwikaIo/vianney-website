@@ -4,8 +4,11 @@ import { ArrowRight } from './Icons.jsx';
 
 const EMPTY = { name: '', email: '', company: '', subject: '', message: '', website: '' };
 
+/** The form is hidden for now. Set to true to show it again on the homepage, About and Contact pages. */
+export const SHOW_CONTACT_FORM = false;
+
 /** Contact form card (posts to /api/contact → Admin › Messages). `compact` hides company/subject. */
-export default function ContactForm({ title = 'Send us a message', intro = 'We usually reply within one working day.', compact = false, id }) {
+export default function ContactForm({ title = 'Send us a message', intro = 'We reply within 48 hours.', compact = false, id }) {
   const uid = useId();
   const f = (k) => `${uid}-${k}`;
   const [form, setForm] = useState(EMPTY);
@@ -17,7 +20,7 @@ export default function ContactForm({ title = 'Send us a message', intro = 'We u
     setStatus({ state: 'sending', msg: '' });
     try {
       await api('/contact', { method: 'POST', body: form });
-      setStatus({ state: 'ok', msg: 'Thank you — your message has been sent. We’ll be in touch soon.' });
+      setStatus({ state: 'ok', msg: 'Thank you, your message has been sent. We’ll be in touch soon.' });
       setForm(EMPTY);
     } catch (err) { setStatus({ state: 'err', msg: err.message }); }
   };

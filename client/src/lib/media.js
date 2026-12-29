@@ -1,4 +1,18 @@
 import { thumbForUrl } from './local/files.js';
+import PHOTOS from './local/photos.json';
+
+/** Size and tiny inline preview of a bundled photo (/media/photos/x.webp). Null for any other URL. */
+export function photoInfo(url) {
+  const m = /^\/media\/photos\/(.+)\.webp$/.exec(url || '');
+  const p = m && PHOTOS[m[1]];
+  return p ? { width: p[0], height: p[1], preview: `data:image/webp;base64,${p[3]}` } : null;
+}
+
+/** Every stored size of a bundled photo, up to the 4K original. */
+export function photoSrcSet(url) {
+  const { width } = photoInfo(url);
+  return [...[640, 1280, 2000].filter((w) => w < width).map((w) => `${url.replace(/\.webp$/, `-${w}.webp`)} ${w}w`), `${url} ${width}w`].join(', ');
+}
 
 /** Parses YouTube / Vimeo links into embed URLs. Returns null for direct video files. */
 export function getEmbed(url) {
@@ -28,17 +42,12 @@ export function embedPoster(url) {
 /**
  * Smaller variant of an image URL for thumbnails.
  * - Uploaded image (blob: URL): its stored 640px version
- * - picsum placeholder: scale down dimensions
+ * - bundled photo (/media/photos/x.webp): its 640px copy (x-640.webp)
  */
 export function thumbUrl(url, width = 640) {
   if (!url) return url;
   if (url.startsWith('blob:')) return (width <= 800 && thumbForUrl(url)) || url;
-  const m = url.match(/^(https:\/\/picsum\.photos\/seed\/[^/]+)\/(\d+)\/(\d+)$/);
-  if (m) {
-    const [, base, w, h] = m;
-    const scale = Math.min(1, width / Number(w));
-    return `${base}/${Math.round(w * scale)}/${Math.round(h * scale)}`;
-  }
+  if (width <= 800 && photoInfo(url)) return url.replace(/\.webp$/, '-640.webp');
   return url;
 }
 

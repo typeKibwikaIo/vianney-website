@@ -1,7 +1,7 @@
 import { memo, useMemo } from 'react';
 
 /**
- * Seamless infinite marquee (pure CSS transform animation — no React re-renders while moving).
+ * Seamless infinite marquee (pure CSS transform animation, no React re-renders while moving).
  * The item list is repeated until one "group" is long enough to cover wide screens, then the group
  * is rendered twice and the track slides by exactly -50%. Items use padding (not gap) so both
  * halves are identical in width, which makes the loop point invisible.

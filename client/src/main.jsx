@@ -13,8 +13,10 @@ import Work from './pages/Work.jsx';
 import Project from './pages/Project.jsx';
 import { About, Collection, Collections, Contact } from './pages/Pages.jsx';
 import NotFound from './pages/NotFound.jsx';
+import { ADMIN_ENABLED } from './lib/config.js';
+import { hideSplash } from './lib/splash.js';
 
-const AdminApp = lazy(() => import('./admin/AdminApp.jsx'));
+const AdminApp = ADMIN_ENABLED ? lazy(() => import('./admin/AdminApp.jsx')) : null;
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -39,7 +41,7 @@ createRoot(document.getElementById('root')).render(
     <BrowserRouter>
       <ScrollToTop />
       <Routes>
-        <Route path="/admin/*" element={<Suspense fallback={<div style={{ padding: 40 }}>Loading admin…</div>}><AdminApp /></Suspense>} />
+        {ADMIN_ENABLED && <Route path="/admin/*" element={<Suspense fallback={<div style={{ padding: 40 }}>Loading admin…</div>}><AdminApp /></Suspense>} />}
         <Route element={<PublicLayout />}>
           <Route index element={<Home />} />
           <Route path="work" element={<Work />} />
@@ -54,3 +56,5 @@ createRoot(document.getElementById('root')).render(
     </BrowserRouter>
   </StrictMode>,
 );
+
+hideSplash();

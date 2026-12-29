@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { photoInfo } from '../lib/media.js';
 import VideoPlayer from '../components/VideoPlayer.jsx';
 import { ChevronLeft, ChevronRight, CloseIcon } from '../components/Icons.jsx';
 
@@ -20,6 +21,18 @@ export function ViewerProvider({ children }) {
       {children}
       {state && <Viewer {...state} onClose={close} onIndex={(i) => setState((s) => ({ ...s, index: i }))} />}
     </ViewerContext.Provider>
+  );
+}
+
+/** Full 4K image. Bundled photos hold their final size and show a blurred preview until the file arrives. */
+function FullImage({ item, onReady }) {
+  const info = photoInfo(item.url);
+  const ratio = info && info.width / info.height;
+  return (
+    <img
+      src={item.url} alt={item.alt || item.caption || ''} onLoad={onReady} fetchPriority="high"
+      style={info ? { width: `min(100%, calc((100dvh - 150px) * ${ratio}))`, aspectRatio: ratio, background: `url(${info.preview}) center / cover no-repeat` } : undefined}
+    />
   );
 }
 
@@ -62,13 +75,15 @@ function Viewer({ items, index, onClose, onIndex }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [go, many, onClose]);
 
-  // Preload neighbours.
+  // Preload neighbours, once the current image has arrived.
+  const [ready, setReady] = useState(null);
   useEffect(() => {
+    if (item.type !== 'video' && ready !== item.url) return;
     for (const d of [1, -1]) {
       const n = items[(index + d + items.length) % items.length];
       if (n?.type !== 'video' && n?.url) { const im = new Image(); im.src = n.url; }
     }
-  }, [index, items]);
+  }, [index, items, item, ready]);
 
   const onTouchStart = (e) => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; };
   const onTouchEnd = (e) => {
@@ -91,7 +106,7 @@ function Viewer({ items, index, onClose, onIndex }) {
         <div className="slide" key={index} style={{ '--dir': dir.current }} onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
           {item.type === 'video'
             ? <VideoPlayer src={item.url} poster={item.poster} title={item.alt || item.caption || 'Video'} autoPlay />
-            : <img src={item.url} alt={item.alt || item.caption || ''} />}
+            : <FullImage item={item} onReady={() => setReady(item.url)} />}
         </div>
         {many && (
           <>

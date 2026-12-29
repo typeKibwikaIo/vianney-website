@@ -44,10 +44,10 @@ export function Dashboard() {
       <div className="card">
         <h2>Quick guide</h2>
         <ul style={{ listStyle: 'disc', paddingLeft: 20, color: 'var(--text-2)', display: 'grid', gap: 6 }}>
-          <li><strong>Projects</strong> — create a project, add a cover and content blocks (images, videos, galleries, carousels), then publish.</li>
-          <li><strong>Homepage</strong> — edit the hero text, pick images for the moving hero wall, and choose featured projects.</li>
-          <li><strong>Collections</strong> — group projects into themed sets shown in the homepage carousel.</li>
-          <li><strong>Media</strong> — drag and drop images and videos. Images are optimised to WebP automatically; video posters are generated for you.</li>
+          <li><strong>Projects</strong>: create a project, add a cover and content blocks (images, videos, galleries, carousels), then publish.</li>
+          <li><strong>Homepage</strong>: edit the hero text, pick images for the moving hero wall, and choose featured projects.</li>
+          <li><strong>Collections</strong>: group projects into themed sets shown in the homepage carousel.</li>
+          <li><strong>Media</strong>: drag and drop images and videos. Images are optimised to WebP automatically; video posters are generated for you.</li>
         </ul>
       </div>
     </>
@@ -55,10 +55,10 @@ export function Dashboard() {
 }
 
 const ROLE_OPTS = [
-  { value: 'super_admin', label: 'Super Admin — everything, incl. other super admins' },
-  { value: 'admin', label: 'Administrator — all content, settings and users' },
-  { value: 'editor', label: 'Editor — all content, publishing, homepage' },
-  { value: 'contributor', label: 'Contributor — create and edit own drafts' },
+  { value: 'super_admin', label: 'Super Admin: everything, incl. other super admins' },
+  { value: 'admin', label: 'Administrator: all content, settings and users' },
+  { value: 'editor', label: 'Editor: all content, publishing, homepage' },
+  { value: 'contributor', label: 'Contributor: create and edit own drafts' },
 ];
 
 export function Users() {

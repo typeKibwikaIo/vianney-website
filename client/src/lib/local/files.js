@@ -136,12 +136,12 @@ async function encode(source, maxW, maxH, quality) {
   return { blob, width: w, height: h };
 }
 
-/** Optimise an image file: ≤2400px WebP plus a 640px thumbnail. SVG/GIF are kept as-is. */
+/** Optimise an image file: up to 4K (3840px) WebP plus a 640px thumbnail. SVG/GIF are kept as-is. */
 export async function processImage(file) {
   if (['image/svg+xml', 'image/gif'].includes(file.type)) return { large: { blob: file, width: null, height: null }, thumb: null };
   try {
     const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
-    const large = await encode(bmp, 2400, 2400, 0.82);
+    const large = await encode(bmp, 3840, 3840, 0.82);
     const thumb = await encode(bmp, 640, 100000, 0.75);
     bmp.close?.();
     return { large, thumb };

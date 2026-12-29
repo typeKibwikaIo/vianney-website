@@ -4,6 +4,7 @@
  */
 import { db, commit, ready } from './store.js';
 import { putFile, deleteRef, newKey, processImage, REF } from './files.js';
+import { ADMIN_ENABLED } from '../config.js';
 import { ApiError, DEFAULT_HOME, DEFAULT_SITE, camelize, checkPassword, clone, hashPassword, randomHex, slugify, toSql } from './util.js';
 
 const S = () => db.state;
@@ -584,6 +585,7 @@ admin('DELETE', '/messages/:id', ({ user, params }) => {
 
 /* ================= Dispatcher ================= */
 export async function handle(method, fullPath, { body, files, token } = {}) {
+  if (!ADMIN_ENABLED && /^\/(admin|auth)(\/|$)/.test(fullPath)) throw new ApiError('Not found', 404);
   await ready();
   const [path, qs = ''] = fullPath.split('?');
   const query = Object.fromEntries(new URLSearchParams(qs));

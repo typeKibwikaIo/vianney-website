@@ -1,5 +1,5 @@
 /* ============================================================
-   Design tokens — every component reads from these.
+   Design tokens: every component reads from these.
    --accent is overridden at runtime from Site Settings.
    ============================================================ */
 :root {

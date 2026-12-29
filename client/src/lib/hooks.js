@@ -59,6 +59,6 @@ export function useInView(options = { rootMargin: '200px' }) {
 
 export function useDocumentTitle(title, siteName) {
   useEffect(() => {
-    if (title) document.title = siteName ? `${title} — ${siteName}` : title;
+    if (title) document.title = siteName ? `${title} | ${siteName}` : title;
   }, [title, siteName]);
 }

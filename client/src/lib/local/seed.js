@@ -1,135 +1,225 @@
 /**
- * Demo content so the site looks complete on first run. Replace everything from the admin dashboard.
- * Images: picsum.photos (placeholder photography). Videos: public sample clips.
+ * Built-in content: Ney Media's own photos and films. Everything can be changed from the admin dashboard.
+ * Files are in client/public/media. Photos are 4K (3840px long edge) with smaller -640, -1280 and -2000 versions.
+ * photos.json lists each photo as [width, height, bytes, tiny preview].
  */
 import { DEFAULT_HOME_SEED, slugify, toSql } from './util.js';
+import PHOTOS from './photos.json';
 
-const img = (seed, w, h) => `https://picsum.photos/seed/${seed}/${w}/${h}`;
-const GV = 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/';
-const VIDEOS = ['ForBiggerBlazes.mp4', 'ForBiggerEscapes.mp4', 'ForBiggerFun.mp4', 'ForBiggerJoyrides.mp4', 'ForBiggerMeltdowns.mp4', 'SubaruOutbackOnStreetAndDirt.mp4', 'TearsOfSteel.mp4', 'VolkswagenGTIReview.mp4'].map((v) => GV + v);
+/** Increase when the built-in content changes, so browsers holding an older unedited copy pick it up. */
+export const SEED_VERSION = 3;
 
-const RATIO_SIZE = { '4/3': [1200, 900], '3/4': [900, 1200], '16/9': [1600, 900], '1/1': [1100, 1100], '3/2': [1350, 900], '4/5': [960, 1200] };
+const BRAND = 'Ney Media';
+const src = (key) => `/media/photos/${key}.webp`;
+const film = (key) => `/media/videos/${key}.mp4`;
+const ratioOf = (key) => { const [w, h] = PHOTOS[key]; return `${w}/${h}`; };
+const n = (...ids) => ids.map((id) => `n${id}`);
+const m = (...ids) => ids.map((id) => `m${String(id).padStart(2, '0')}`);
 
 const CATEGORIES = [
-  ['Photography', 'photo', 'Editorial, portrait and product photography.'],
-  ['Videos', 'video', 'Brand films, documentaries and social video.'],
-  ['Commercials', 'video', 'TV and online commercials.'],
-  ['Corporate', 'mixed', 'Corporate communication and annual reports.'],
-  ['Events', 'mixed', 'Conferences, launches and live events.'],
-  ['Campaigns', 'mixed', 'Integrated brand campaigns.'],
-  ['Branding', 'photo', 'Visual identity and brand imagery.'],
-  ['Behind the Scenes', 'mixed', 'How our productions come together.'],
+  ['Weddings', 'photo', 'Couples, families and the quiet moments in between.', 'm05'],
+  ['Portraits', 'photo', 'Natural-light portraits on location.', 'm43'],
+  ['Live Music', 'mixed', 'Acoustic sessions, bands and the crowds that come to hear them.', 'n1343'],
+  ['Couples', 'photo', 'Relaxed outdoor sessions for two.', 'm57'],
+  ['City & Night', 'photo', 'Street scenes and portraits after dark.', 'n1432'],
+  ['Films', 'video', 'Event films and highlight videos.', 'v-matric-farewell'],
 ];
 
+/** `photos` fills the page in order: wide opener, pair, image + text, gallery. `alt` describes the set. */
 const PROJECTS = [
-  ['Golden Hour Fashion Editorial', 'Photography', 'photo', 'Maison Lune', 2026, '3/4'],
-  ['Coastline — Brand Film', 'Videos', 'video', 'Oceanic Travel', 2026, '16/9'],
-  ['Urban Motion Sneaker Launch', 'Commercials', 'video', 'Stride Athletics', 2026, '16/9'],
-  ['Annual Report Portraits', 'Corporate', 'photo', 'Northbank Group', 2025, '4/5'],
-  ['Summit 2025 Conference', 'Events', 'project', 'TechSummit', 2025, '3/2'],
-  ['Taste of Home Campaign', 'Campaigns', 'project', 'Harvest Foods', 2025, '4/3'],
-  ['Studio Identity Shoot', 'Branding', 'photo', 'Atelier Nord', 2025, '1/1'],
-  ['Making of “Coastline”', 'Behind the Scenes', 'video', 'Oceanic Travel', 2026, '16/9'],
-  ['Mountain Light Landscapes', 'Photography', 'photo', 'Self-initiated', 2024, '3/2'],
-  ['Electric Drive Commercial', 'Commercials', 'video', 'Volt Motors', 2025, '16/9'],
-  ['Product Stills — Ceramics', 'Photography', 'photo', 'Terra Studio', 2024, '4/5'],
-  ['Leadership Team Headshots', 'Corporate', 'photo', 'Meridian Bank', 2024, '3/4'],
-  ['Night Market Festival', 'Events', 'project', 'City of Lights', 2024, '4/3'],
-  ['Wellness Season Campaign', 'Campaigns', 'project', 'Bloom Spa', 2026, '4/5'],
-  ['Restaurant Rebrand Imagery', 'Branding', 'photo', 'Olive & Fig', 2025, '3/2'],
-  ['Documentary: Hands of Craft', 'Videos', 'video', 'Heritage Foundation', 2024, '16/9'],
-  ['Architecture Series', 'Photography', 'photo', 'Lineform Architects', 2025, '3/4'],
-  ['Product Launch Livestream', 'Events', 'video', 'Nova Devices', 2026, '16/9'],
-  ['Back to School Campaign', 'Campaigns', 'project', 'Brightway Retail', 2024, '1/1'],
-  ['Hotel Lifestyle Shoot', 'Photography', 'photo', 'Azure Resorts', 2026, '4/3'],
-  ['Recruitment Film', 'Corporate', 'video', 'Northbank Group', 2025, '16/9'],
-  ['Coffee Origins Story', 'Videos', 'video', 'Highland Roasters', 2025, '16/9'],
-  ['On Set: Volt Motors', 'Behind the Scenes', 'photo', 'Volt Motors', 2025, '3/2'],
-  ['Packaging & Brand Stills', 'Branding', 'photo', 'Pure Botanics', 2024, '4/5'],
+  {
+    title: 'Wedding on the Tracks', category: 'Weddings', type: 'photo', cover: 'm05', featured: true,
+    summary: 'A bride and groom, an old railway line and a wide open sky.',
+    text: 'A wedding portrait session along a railway line in the hills, moving between posed portraits, close details of the rings and unguarded moments under the veil.',
+    keywords: 'wedding, bride, groom, railway, rings, veil', alt: 'Bride and groom on a railway line',
+    photos: m(5, 27, 29, 12, 2, 7, 8, 9, 13, 22, 23, 24, 25, 26, 28, 0, 1),
+  },
+  {
+    title: 'Matric Farewell', category: 'Films', type: 'video', cover: 'v-matric-farewell', video: 'matric-farewell', featured: true,
+    summary: 'From getting ready to the red carpet: a matric farewell on film.',
+    text: 'A short film that follows one matric farewell from hair and make-up through the city to the red carpet, and ends with family and friends.',
+    keywords: 'matric farewell, film, red carpet, event', alt: 'Still from the matric farewell film',
+    photos: ['v-matric-group', 'v-matric-car', 'v-matric-garden'],
+  },
+  {
+    title: 'Acoustic Session', category: 'Live Music', type: 'photo', cover: 'n1344', featured: true,
+    summary: 'Guitars, voices and purple light in a music shop.',
+    text: 'An intimate acoustic session, photographed from within the audience. Warm window light early on gives way to deep purple stage light.',
+    keywords: 'live music, acoustic, guitar, singer, concert', alt: 'Musician performing at an acoustic session',
+    photos: n(1365, 1242, 1243, 1316, 1342, 1343, 1240, 1264, 1315, 1317, 1326, 1351, 1363, 1364, 1368),
+  },
+  {
+    title: 'Through Her Lens', category: 'Couples', type: 'photo', cover: 'm56', featured: true,
+    summary: 'An afternoon in the grass with a pocket camera.',
+    text: 'A couple’s session with the camera handed over: she photographs him, we photograph them both.',
+    keywords: 'couple, outdoor, camera, meadow', alt: 'Couple in a green meadow with a small camera',
+    photos: m(55, 57, 58, 59, 54, 52, 53),
+  },
+  {
+    title: 'Vinyl Night', category: 'Live Music', type: 'photo', cover: 'n1479', featured: true,
+    summary: 'A live band, yellow walls and a room full of records.',
+    text: 'An evening of live music in a record-lined bar: the band, the regulars and the details on the shelves.',
+    keywords: 'live music, bar, band, vinyl, nightlife', alt: 'An evening of live music in a record-lined bar',
+    photos: n(1472, 1402, 1404, 1443, 1477, 1391, 1392, 1393, 1539, 1544, 1549, 1551, 1556, 1605),
+  },
+  {
+    title: 'The Bride', category: 'Weddings', type: 'photo', cover: 'm03', featured: true,
+    summary: 'Lace, veil and late sun.',
+    text: 'Bridal portraits in open country, with the wedding car waiting at the station.',
+    keywords: 'wedding, bride, dress, veil, bridal portrait', alt: 'Bride in a white lace dress',
+    photos: m(3, 6, 11, 10, 4, 36, 38),
+  },
+  {
+    title: 'Golden Hour', category: 'Portraits', type: 'photo', cover: 'n1238', featured: true,
+    summary: 'Warm light over the rooftops.',
+    text: 'Portraits made in the last warm light of the day.',
+    keywords: 'portrait, golden hour, sunset', alt: 'Portrait of a woman in warm evening light',
+    photos: n(1237, 1238),
+  },
+  {
+    title: 'City Lights', category: 'City & Night', type: 'photo', cover: 'n1412', featured: true,
+    summary: 'Festive lights, traffic and a portrait after dark.',
+    text: 'A walk through the city at night, using only street lamps, traffic and festive lights.',
+    keywords: 'night, city, street, lights, portrait', alt: 'City at night with festive lights',
+    photos: n(1422, 1432, 1433, 1412, 1415),
+  },
+  {
+    title: 'Acoustic Session: The Film', category: 'Films', type: 'video', cover: 'v-milton', video: 'milton',
+    summary: 'The acoustic session in motion.',
+    text: 'A vertical highlight film from the acoustic session: the players, the shop and the audience.',
+    keywords: 'film, live music, acoustic, vertical video', alt: 'Acoustic session',
+    photos: n(1365, 1342, 1316),
+  },
+  {
+    title: 'Family & Friends', category: 'Weddings', type: 'photo', cover: 'm18', featured: true,
+    summary: 'The people who make the day.',
+    text: 'Family portraits from the wedding day, kept loose enough for the laughter to come through.',
+    keywords: 'wedding, family, group portrait', alt: 'Wedding family portrait',
+    photos: m(16, 30, 35, 21, 14, 15, 17, 19, 20, 31, 32, 33, 34, 37),
+  },
+  {
+    title: 'White Dress, Green Field', category: 'Portraits', type: 'photo', cover: 'm42',
+    summary: 'Sun, wind and tall grass.',
+    text: 'A natural-light portrait session at the foot of the hills.',
+    keywords: 'portrait, outdoor, natural light', alt: 'Woman in a white dress in a green field',
+    photos: m(41, 44, 43, 45, 42),
+  },
+  {
+    title: 'Vinyl Night: The Film', category: 'Films', type: 'video', cover: 'v-deea', video: 'deea',
+    summary: 'The band, the room, the crowd.',
+    text: 'A vertical highlight film from an evening of live music in a record-lined bar.',
+    keywords: 'film, live music, band, bar, vertical video', alt: 'Vinyl night',
+    photos: n(1472, 1479, 1443),
+  },
+  {
+    title: 'Under a Blue Sky', category: 'Portraits', type: 'photo', cover: 'm50',
+    summary: 'Clean, simple and a little playful.',
+    text: 'Outdoor portraits built on simple gestures, a white T-shirt and a big sky.',
+    keywords: 'portrait, outdoor, menswear, sky', alt: 'Man in a white T-shirt under a blue sky',
+    photos: m(51, 46, 47, 48, 49, 50),
+  },
+  {
+    title: 'The Wedding Car', category: 'Weddings', type: 'photo', cover: 'm40',
+    summary: 'One last stop before the celebration.',
+    text: 'The couple beside their decorated wedding car.',
+    keywords: 'wedding, couple, car, flowers', alt: 'Bride and groom beside the wedding car',
+    photos: m(39, 40, 38, 36),
+  },
+  {
+    title: 'Faces in the Crowd', category: 'Live Music', type: 'photo', cover: 'n1324',
+    summary: 'The other half of every show.',
+    text: 'Audience portraits from the acoustic session: listening, laughing and taking notes.',
+    keywords: 'audience, live music, portrait, candid', alt: 'Audience member at an acoustic session',
+    photos: n(1266, 1318, 1320, 1353, 1324, 1325, 1336),
+  },
 ];
 
-const LOREM = [
-  'We started with a simple question: what should people feel when they see this brand? From there we built a visual language rooted in natural light, honest moments and confident composition.',
-  'Pre-production covered location scouting, casting and a detailed shot list. On the day, a small crew allowed us to move quickly and capture the light as it changed.',
-  'The final delivery included a hero film, cut-downs for social, and a library of stills used across print, web and outdoor.',
+const COLLECTIONS = [
+  ['The Wedding Day', 'The couple, the bride, the family and the car.', ['Wedding on the Tracks', 'The Bride', 'Family & Friends', 'The Wedding Car']],
+  ['Live & Loud', 'Stages, singers and the people listening.', ['Acoustic Session', 'Vinyl Night', 'Faces in the Crowd', 'Acoustic Session: The Film', 'Vinyl Night: The Film']],
+  ['In Natural Light', 'Portraits and couples, outdoors.', ['Through Her Lens', 'White Dress, Green Field', 'Under a Blue Sky', 'Golden Hour']],
+  ['Films', 'Event films and highlights.', ['Matric Farewell', 'Acoustic Session: The Film', 'Vinyl Night: The Film']],
+];
+
+const SERVICES = [
+  ['Weddings', 'Portraits of the couple, the family and the details of the day.', '/work?category=weddings', 'm22'],
+  ['Portraits & Couples', 'Relaxed sessions on location, in natural light.', '/work?category=portraits', 'm55'],
+  ['Live Events', 'Concerts, sessions and nights out, photographed from inside the room.', '/work?category=live-music', 'n1472'],
+  ['Event Films', 'Highlight films in widescreen or vertical format.', '/work?category=films', 'v-matric-group'],
+];
+
+const HERO_ROWS = [
+  ['m05', 'n1238', 'm06', 'n1365', 'm56', 'v-matric-farewell', 'm41', 'n1412', 'm18', 'n1316', 'm27', 'n1479'],
+  ['n1344', 'm50', 'n1472', 'm07', 'm03', 'n1266', 'm57', 'n1243', 'm10', 'n1404', 'm35', 'v-milton'],
+  ['m55', 'n1353', 'm12', 'n1342', 'm43', 'n1422', 'm16', 'v-deea', 'n1324', 'm40', 'n1368', 'm29'],
 ];
 
 export function buildSeed() {
   const now = toSql(new Date());
   const s = {
-    version: 1, seq: {}, users: [], categories: [], projects: [], media: [], collections: [],
+    version: 1, seedVersion: SEED_VERSION, seq: {}, users: [], categories: [], projects: [], media: [], collections: [],
     services: [], testimonials: [], clients: [], messages: [], settings: {},
   };
   const add = (table, row) => { s.seq[table] = (s.seq[table] || 0) + 1; const r = { id: s.seq[table], ...row }; s[table].push(r); return r; };
 
+  // Which project each photo belongs to (first match), used for descriptions and links.
+  const owner = {};
+  for (const p of PROJECTS) for (const k of [p.cover, ...p.photos]) owner[k] ||= p;
+  const image = (key) => ({ type: 'image', url: src(key), alt: owner[key]?.alt || '', caption: '', ratio: ratioOf(key) });
+
   const catIds = {};
-  CATEGORIES.forEach(([name, mediaType, desc], i) => {
-    catIds[name] = add('categories', { slug: slugify(name), name, description: desc, cover_url: img(`cat-${slugify(name)}`, 900, 1100), media_type: mediaType, sort_order: i }).id;
+  CATEGORIES.forEach(([name, mediaType, desc, cover], i) => {
+    catIds[name] = add('categories', { slug: slugify(name), name, description: desc, cover_url: src(cover), media_type: mediaType, sort_order: i }).id;
   });
 
-  const ids = PROJECTS.map(([title, cat, type, client, year, ratio], i) => {
-    const sl = slugify(title);
-    const [w, h] = RATIO_SIZE[ratio];
-    const video = type === 'video' ? VIDEOS[i % VIDEOS.length] : '';
-    const gallery = Array.from({ length: 6 }, (_, k) => {
-      const r = ['3/2', '4/5', '1/1', '16/9', '3/4', '4/3'][k];
-      const [gw, gh] = RATIO_SIZE[r];
-      return { type: 'image', url: img(`${sl}-g${k}`, gw, gh), alt: `${title} — image ${k + 1}`, caption: '' };
-    });
-    const blocks = [
-      { id: 'b1', type: 'text', text: LOREM[0] },
-      video
-        ? { id: 'b2', type: 'video', media: { type: 'video', url: video, poster: img(`${sl}-poster`, 1600, 900), caption: 'Hero film' } }
-        : { id: 'b2', type: 'image', media: { type: 'image', url: img(`${sl}-wide`, 2000, 1125), alt: title, caption: '' } },
-      { id: 'b3', type: 'heading', text: 'The approach' },
-      { id: 'b4', type: 'text', text: LOREM[1] },
-      { id: 'b5', type: 'two_images', items: gallery.slice(0, 2) },
-      { id: 'b6', type: 'image_text', heading: 'Delivery', text: LOREM[2], align: i % 2 ? 'left' : 'right', media: gallery[2] },
-      { id: 'b7', type: 'gallery', items: gallery.slice(3) },
-      { id: 'b8', type: 'carousel', items: [
-        ...gallery.slice(0, 3),
-        { type: 'video', url: VIDEOS[(i + 3) % VIDEOS.length], poster: img(`${sl}-bts`, 1600, 900), caption: 'Behind the scenes' },
-        ...gallery.slice(3),
-      ] },
-    ];
-    const d = new Date(Math.min(Date.UTC(year, (i * 5) % 12, 1 + (i % 27)), Date.now() - (i + 1) * 86400000));
-    return add('projects', {
-      slug: sl, title, category_id: catIds[cat], media_type: type, client, year,
-      summary: `${cat} for ${client}.`,
-      description: `A ${cat.toLowerCase()} project for ${client}. ${LOREM[0]}`,
-      keywords: `${cat.toLowerCase()}, ${client.toLowerCase()}, ${type}`,
-      cover_url: img(sl, w, h), cover_video_url: video, cover_ratio: ratio,
-      status: 'published', featured: i < 9, published_at: toSql(d), sort_order: i,
-      credits: [{ role: 'Director', name: 'Vianney' }, { role: 'Director of Photography', name: 'A. Mensah' }, { role: 'Producer', name: 'L. Moreau' }, { role: 'Editor', name: 'K. Osei' }],
+  const ids = {};
+  PROJECTS.forEach((p, i) => {
+    const pics = p.photos.map(image);
+    const blocks = [];
+    const push = (b) => blocks.push({ id: `b${blocks.length + 1}`, ...b });
+    // Open on a wide image when there is one; portraits go in pairs instead so they are not cropped hard.
+    if (PHOTOS[p.photos[0]][0] > PHOTOS[p.photos[0]][1] && p.photos[0] !== p.cover) push({ type: 'image', ratio: '3/2', media: pics[0] });
+    const rest = pics.filter((x) => x !== blocks[0]?.media && x.url !== src(p.cover));
+    if (rest.length === 1) push({ type: 'image', ratio: rest[0].ratio, media: rest[0] });
+    else if (rest.length) push({ type: 'two_images', items: rest.slice(0, 2) });
+    if (rest.length > 2) push({ type: rest.length > 5 ? 'gallery' : 'carousel', items: rest.slice(2) });
+
+    ids[p.title] = add('projects', {
+      slug: slugify(p.title), title: p.title, category_id: catIds[p.category], media_type: p.type, client: '', year: 2026,
+      summary: p.summary, description: p.text, keywords: p.keywords,
+      cover_url: src(p.cover), cover_video_url: p.video ? film(p.video) : '',
+      cover_ratio: PHOTOS[p.cover][0] > PHOTOS[p.cover][1] ? (p.video ? '16/9' : '3/2') : (p.video ? '4/5' : '2/3'),
+      status: 'published', featured: !!p.featured, published_at: toSql(new Date(Date.now() - (i + 1) * 86400000)), sort_order: i,
+      credits: [{ role: p.video ? 'Film' : 'Photography', name: BRAND }],
       blocks, author_id: null, created_at: now, updated_at: now,
     }).id;
   });
 
-  [
-    ['Corporate Photography', 'Portraits and workplace imagery for leadership and annual reports.', [3, 11, 20, 0]],
-    ['Brand Campaigns', 'Integrated campaigns across film, photo and social.', [5, 13, 18, 2]],
-    ['Event Highlights', 'Conferences, festivals and live launches.', [4, 12, 17, 22]],
-    ['Commercial Productions', 'Spots and online films for ambitious brands.', [2, 9, 1, 21]],
-    ['Behind the Scenes', 'A look at how our productions come together.', [7, 22, 15, 6]],
-  ].forEach(([title, desc, idx], i) => {
-    add('collections', { slug: slugify(title), title, description: desc, cover_url: '', featured: true, project_ids: idx.map((k) => ids[k]), sort_order: i });
+  COLLECTIONS.forEach(([title, desc, titles], i) => {
+    add('collections', { slug: slugify(title), title, description: desc, cover_url: '', featured: true, project_ids: titles.map((t) => ids[t]), sort_order: i });
   });
+  SERVICES.forEach(([title, desc, link, pic], i) => add('services', { title, description: desc, image_url: src(pic), video_url: '', link, sort_order: i }));
 
-  [
-    ['Photography', 'Editorial, product, portrait and architecture photography — in studio or on location.', '/work?type=photo'],
-    ['Film & Video', 'Brand films, commercials and documentaries, from script to final grade.', '/work?type=video'],
-    ['Campaigns', 'Integrated campaign content built for every channel and format.', '/work?category=campaigns'],
-    ['Event Coverage', 'Fast-turnaround photo and video for conferences, launches and festivals.', '/work?category=events'],
-  ].forEach(([title, desc, link], i) => add('services', { title, description: desc, image_url: img(`service-${i}`, 900, 1100), video_url: '', link, sort_order: i }));
+  // List every file in the admin media library so it can be picked for new projects.
+  for (const [key, [width, height, size]] of Object.entries(PHOTOS)) {
+    add('media', { type: 'image', url: src(key), thumb_url: src(`${key}-640`), poster_url: '', mime: 'image/webp', size, width, height, original_name: `${key}.webp`, alt: owner[key]?.alt || '', caption: '', created_at: now });
+  }
+  for (const p of PROJECTS.filter((x) => x.video)) {
+    const [width, height] = PHOTOS[p.cover];
+    add('media', { type: 'video', url: film(p.video), thumb_url: src(`${p.cover}-640`), poster_url: src(p.cover), mime: 'video/mp4', size: 0, width, height, original_name: `${p.video}.mp4`, alt: p.title, caption: '', created_at: now });
+  }
 
-  ['Maison Lune', 'Oceanic Travel', 'Stride Athletics', 'Northbank Group', 'Volt Motors', 'Harvest Foods', 'Azure Resorts', 'Highland Roasters', 'Nova Devices']
-    .forEach((name, i) => add('clients', { name, logo_url: '', url: '', sort_order: i }));
-
+  const heroItem = (key) => {
+    const p = owner[key];
+    const base = { ...image(key), href: `/work/${slugify(p.title)}` };
+    return p.video && key === p.cover ? { ...base, type: 'video', url: film(p.video), poster: src(key), alt: p.title } : base;
+  };
   s.settings.home = {
     ...DEFAULT_HOME_SEED,
-    about: { mediaUrl: img('about-studio', 1400, 1600), mediaType: 'image' },
-    cta: { imageUrl: img('cta-bg', 1800, 900) },
-    aboutPage: { imageUrl: img('about-team', 2000, 1000) },
+    heroRows: HERO_ROWS.map((row) => row.map(heroItem)),
+    about: { mediaUrl: src('m58'), mediaType: 'image' },
+    cta: { imageUrl: src('n1605') },
+    aboutPage: { imageUrl: src('n1318') },
   };
   return s;
 }

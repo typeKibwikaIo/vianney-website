@@ -89,7 +89,7 @@ export function Uploader({ accept = 'any', onUploaded, compact = false }) {
       >
         <UploadIcon size={28} />
         <strong>Drag &amp; drop files here, or click to browse</strong>
-        <p>{accept === 'video' ? 'MP4, WebM or MOV up to 1 GB' : accept === 'image' ? 'JPG, PNG, WebP, AVIF up to 25 MB — optimised automatically' : 'Images (up to 25 MB, optimised to WebP) and videos (MP4/WebM/MOV, up to 1 GB)'}</p>
+        <p>{accept === 'video' ? 'MP4, WebM or MOV up to 1 GB' : accept === 'image' ? 'JPG, PNG, WebP, AVIF up to 25 MB, optimised automatically' : 'Images (up to 25 MB, optimised to WebP) and videos (MP4/WebM/MOV, up to 1 GB)'}</p>
         <input ref={input} type="file" multiple accept={acceptAttr} hidden onChange={(e) => { handle(e.target.files); e.target.value = ''; }} />
       </div>
       {rows.length > 0 && (
@@ -133,7 +133,7 @@ export function MediaPicker({ accept = 'any', multiple = false, onPick, onClose 
       <div className="filters" style={{ marginTop: 'var(--s-4)' }}>
         <input type="search" placeholder="Search media…" value={lib.q} onChange={(e) => lib.setQ(e.target.value)} aria-label="Search media" />
       </div>
-      {!lib.items ? <p>Loading…</p> : lib.items.length === 0 ? <p style={{ color: 'var(--text-2)' }}>No media yet — upload some above.</p> : (
+      {!lib.items ? <p>Loading…</p> : lib.items.length === 0 ? <p style={{ color: 'var(--text-2)' }}>No media yet. Upload some above.</p> : (
         <div className="lib-grid">
           {lib.items.map((m) => {
             const idx = sel.findIndex((x) => x.id === m.id);

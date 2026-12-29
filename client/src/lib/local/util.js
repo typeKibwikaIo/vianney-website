@@ -2,7 +2,7 @@ export class ApiError extends Error {
   constructor(message, status = 400) { super(message); this.status = status; }
 }
 
-/** 'YYYY-MM-DD HH:MM:SS' in UTC — sortable as a string (same format the old backend used). */
+/** 'YYYY-MM-DD HH:MM:SS' in UTC, sortable as a string (same format the old backend used). */
 export const toSql = (d = new Date()) => new Date(d).toISOString().replace('T', ' ').slice(0, 19);
 
 export function slugify(str) {
@@ -45,20 +45,17 @@ export async function checkPassword(password, stored) {
 
 /* ---------- Defaults ---------- */
 export const DEFAULT_SITE = {
-  name: 'Vianney',
-  tagline: 'Photography, film & creative production',
-  logoUrl: '',
-  logoText: 'vianney',
+  name: 'Ney Media',
+  tagline: 'Photography & film',
+  logoUrl: '/media/logo.png',
+  logoText: 'ney media',
   accent: '#87e64b',
-  description: 'We are a creative production company crafting photography, films and campaigns for brands that want to be seen.',
-  email: 'hello@example.com',
-  phone: '+000 000 000 000',
-  address: 'Your street, City, Country',
+  description: 'Event coverage, videography, photography, brands, campaigns, films and branding across Namibia.',
+  email: '', // empty = hidden on the site
+  phone: '0816865082',
+  address: 'Windhoek, Namibia\nWorking all over Namibia',
   socials: [
-    { label: 'Instagram', url: 'https://instagram.com' },
-    { label: 'Vimeo', url: 'https://vimeo.com' },
-    { label: 'YouTube', url: 'https://youtube.com' },
-    { label: 'LinkedIn', url: 'https://linkedin.com' },
+    { label: 'Instagram', url: 'https://www.instagram.com/ney___media/' },
   ],
   legal: [
     { label: 'Privacy policy', url: '/about#privacy' },
@@ -74,9 +71,9 @@ export const DEFAULT_HOME_SEED = { featuredProjectIds: [], heroRows: [[], [], []
 
 export const DEFAULT_HOME = {
   heroEyebrow: '',
-  heroHeadline: 'Stories told through',
-  heroRotatingWords: ['photography', 'film', 'campaigns', 'brands'],
-  heroDescription: 'A creative production studio. Browse our photography, films and commercial projects — crafted for brands, people and moments that deserve to be seen.',
+  heroHeadline: '',
+  heroRotatingWords: ['Event coverage', 'Videography', 'Photography', 'Brands', 'Campaigns', 'Films', 'Branding'],
+  heroDescription: 'Beyond the lens, beyond the design, we bring visions to life, create identities, and tell stories that leave a mark.',
   heroPrimaryCta: { label: 'Explore our work', url: '/work' },
   heroSecondaryCta: { label: 'Contact us', url: '/contact' },
   heroRows: [[], [], []],
@@ -84,46 +81,42 @@ export const DEFAULT_HOME = {
   featuredDescription: 'A selection of the work we are most proud of.',
   featuredProjectIds: [],
   categoriesTitle: 'Explore our work',
-  categoriesDescription: 'Photography, film and production across every kind of brief.',
+  categoriesDescription: 'Weddings, portraits, live music, city nights and film.',
   latestTitle: 'Latest projects',
   latestCount: 8,
   collectionsTitle: 'Selected collections',
   collectionsDescription: 'Curated sets of work, grouped by theme.',
   about: {
     eyebrow: 'About us',
-    title: 'By creatives, for brands.',
-    text: 'We are a small, senior team of photographers, directors and editors. From concept to final grade, we handle every frame in-house.',
+    title: 'Real people, real moments.',
+    text: 'Ney Media photographs and films weddings, portraits, live music and events, with an eye for natural light and honest moments.',
     mediaUrl: '',
     mediaType: 'image',
     posterUrl: '',
     points: [
-      { title: 'Mission', text: 'Make honest, beautiful images that move people to act.' },
-      { title: 'Expertise', text: 'Commercial photography, brand films, events and campaigns.' },
+      { title: 'Mission', text: 'Make honest, beautiful images that people want to keep.' },
+      { title: 'Expertise', text: 'Weddings, portraits, live music and event films.' },
     ],
-    stats: [
-      { value: '250+', label: 'Projects delivered' },
-      { value: '12', label: 'Years in production' },
-      { value: '80+', label: 'Brands served' },
-    ],
+    stats: [],
     linkLabel: 'More about us',
     linkUrl: '/about',
   },
   servicesTitle: 'What we do',
-  servicesDescription: 'End-to-end creative production, from first idea to final delivery.',
+  servicesDescription: 'Photography and film, on location.',
   clientsTitle: 'Trusted by brands and partners',
   testimonialsTitle: 'What our clients say',
   showTestimonials: true,
   cta: {
     title: 'Have a project in mind?',
-    text: 'Tell us about your idea and we will get back to you within one working day.',
+    text: 'Tell us about your idea and we will get back to you within 48 hours.',
     buttonLabel: 'Start a project',
     buttonUrl: '/contact',
     imageUrl: '',
   },
   aboutPage: {
-    title: 'We make images that work.',
-    intro: 'Founded by photographers and filmmakers, we partner with brands, agencies and organisations to create visual content with purpose.',
-    body: 'Our team covers the full production chain: concept, pre-production, shooting, editing, colour grading, motion and delivery. We keep teams small and senior, so the people you brief are the people behind the camera.\n\nWe work on location and in studio, locally and internationally.',
+    title: 'We photograph people as they are.',
+    intro: 'Ney Media is a photography and film studio for weddings, portraits, live music and events.',
+    body: 'We like natural light, real reactions and being close to the action, whether that is a railway line in the hills, a packed bar or a red carpet.\n\nTell us what you are planning and we will talk through the photos and film you need.',
     imageUrl: '',
   },
 };

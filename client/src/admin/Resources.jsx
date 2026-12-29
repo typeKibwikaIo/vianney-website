@@ -79,7 +79,7 @@ const CONFIG = {
       <Text label="Title *" value={v.title} onChange={(x) => set({ title: x })} />
       <Area label="Short description" value={v.description} onChange={(x) => set({ description: x })} />
       <UrlMediaField label="Image" value={v.imageUrl} onChange={(x) => set({ imageUrl: x })} />
-      <UrlMediaField label="Video (optional — previews on hover)" accept="video" value={v.videoUrl} onChange={(x) => set({ videoUrl: x })} />
+      <UrlMediaField label="Video (optional, previews on hover)" accept="video" value={v.videoUrl} onChange={(x) => set({ videoUrl: x })} />
       <Text label="Link" help="e.g. /work?type=video or a full URL" value={v.link} onChange={(x) => set({ link: x })} />
     </>,
   },

@@ -1,5 +1,3 @@
 node_modules/
 client/dist/
-server/data/
-server/uploads/
 .env

@@ -42,7 +42,7 @@ export default function Work() {
   const activeCat = categories.find((c) => c.slug === category);
   const typeLabel = TYPES.find((t) => t.value === type)?.label;
   const heading = activeCat?.name || (type ? typeLabel : 'Our work');
-  useDocumentTitle(q ? `“${q}” — ${heading}` : heading, site.name);
+  useDocumentTitle(q ? `“${q}” | ${heading}` : heading, site.name);
 
   const filterKey = `${q}|${category}|${type}|${year}|${sort}`;
   useEffect(() => { setPage(1); }, [filterKey]);

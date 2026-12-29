@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useApi, useDocumentTitle } from '../lib/hooks.js';
 import { useSite } from '../context/SiteContext.jsx';
-import { projectMediaItems } from '../lib/media.js';
+import { projectMediaItems, ratioValue } from '../lib/media.js';
 import Blocks from '../components/Blocks.jsx';
 import VideoPlayer from '../components/VideoPlayer.jsx';
 import Img from '../components/Img.jsx';
@@ -33,6 +33,8 @@ export default function Project() {
     );
   }
 
+  const portrait = ratioValue(project.coverRatio) < 1;
+
   const share = async () => {
     try {
       if (navigator.share) await navigator.share({ title: project.title, url: window.location.href });
@@ -57,10 +59,10 @@ export default function Project() {
         </dl>
       </header>
 
-      <div className="container project-cover">
+      <div className={`container project-cover ${portrait ? 'is-portrait' : ''}`}>
         {project.coverVideoUrl
-          ? <VideoPlayer src={project.coverVideoUrl} poster={project.coverUrl} title={project.title} ratio="16/9" className="cover-player" />
-          : project.coverUrl && <div className="frame" style={{ aspectRatio: '16/9' }}><Img src={project.coverUrl} alt={project.title} width={2000} eager /></div>}
+          ? <VideoPlayer src={project.coverVideoUrl} poster={project.coverUrl} title={project.title} ratio={portrait ? '9/16' : '16/9'} className="cover-player" />
+          : project.coverUrl && <div className="frame" style={{ aspectRatio: portrait ? project.coverRatio : '16/9' }}><Img src={project.coverUrl} alt={project.title} width={2000} eager /></div>}
       </div>
 
       <div className="container">

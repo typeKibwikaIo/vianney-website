@@ -72,7 +72,7 @@ export function ProjectList() {
                     <Link to={`/admin/projects/${p.id}`}>{p.title}</Link>
                     <div className="muted">{p.client}{p.year ? ` · ${p.year}` : ''} · {p.mediaType}</div>
                   </td>
-                  <td>{p.category?.name || '—'}</td>
+                  <td>{p.category?.name || '-'}</td>
                   <td><span className={`status ${st}`}>{st}</span></td>
                   <td>
                     <button className={`star-btn ${p.featured ? 'on' : ''}`} disabled={!can('projects.publish')} onClick={() => patch(p, { featured: !p.featured }, p.featured ? 'Removed from featured' : 'Marked as featured')} aria-label={p.featured ? 'Unfeature' : 'Feature'} aria-pressed={p.featured}>
@@ -251,14 +251,14 @@ export function ProjectEditor() {
             <Text label="Title *" value={p.title} onChange={(v) => set({ title: v })} />
             <Text label="URL slug" help={`Leave empty to generate from the title. Page URL: /work/${p.slug || '…'}`} value={p.slug} onChange={(v) => set({ slug: v })} />
             <div className="grid-3">
-              <Select label="Category" value={p.categoryId} onChange={(v) => set({ categoryId: v })} options={[{ value: '', label: '— None —' }, ...cats.map((c) => ({ value: c.id, label: c.name }))]} />
+              <Select label="Category" value={p.categoryId} onChange={(v) => set({ categoryId: v })} options={[{ value: '', label: 'None' }, ...cats.map((c) => ({ value: c.id, label: c.name }))]} />
               <Select label="Media type" value={p.mediaType} onChange={(v) => set({ mediaType: v })} options={[{ value: 'photo', label: 'Photography' }, { value: 'video', label: 'Video' }, { value: 'project', label: 'Project (mixed)' }]} />
               <Text label="Year" type="number" value={p.year ?? ''} onChange={(v) => set({ year: v })} />
             </div>
             <Text label="Client" value={p.client} onChange={(v) => set({ client: v })} />
             <Area label="Short summary" help="Shown under the title and in search results." rows={2} value={p.summary} onChange={(v) => set({ summary: v })} />
             <Area label="Description" rows={6} value={p.description} onChange={(v) => set({ description: v })} />
-            <Text label="Keywords" help="Comma separated — used by site search." value={p.keywords} onChange={(v) => set({ keywords: v })} />
+            <Text label="Keywords" help="Comma separated, used by site search." value={p.keywords} onChange={(v) => set({ keywords: v })} />
           </div>
           <div className="card">
             <h2>Cover</h2>

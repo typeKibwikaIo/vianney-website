@@ -13,7 +13,7 @@ function useSettings(key) {
   const set = (patch) => { setV((x) => ({ ...x, ...patch })); setDirty(true); };
   const save = async () => {
     setSaving(true);
-    try { setV(await api(`/admin/settings/${key}`, { method: 'PUT', body: v })); setDirty(false); clearApiCache(); toast('Saved — changes are live'); }
+    try { setV(await api(`/admin/settings/${key}`, { method: 'PUT', body: v })); setDirty(false); clearApiCache(); toast('Saved, changes are live'); }
     catch (e) { toast(e.message, 'err'); }
     setSaving(false);
   };
